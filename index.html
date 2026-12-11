@@ -153,6 +153,8 @@ p { margin: 0 0 1em; }
   .header-actions { margin-inline-start: 1.5rem; }
   .header-cta span { display: inline; }
   .burger { display: none; }
+  /* روابط إضافية بتظهر في قائمة الموبايل بس عشان هيدر الكمبيوتر ما يزدحمش */
+  .nav a.nav-extra { display: none; }
 }
 
 /* mobile drawer */
@@ -652,6 +654,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
     transition: transform .35s cubic-bezier(.4,0,.2,1), opacity .25s;
   }
   .nav a { display: flex; align-items: center; min-height: 48px; white-space: nowrap; }
+  .burger { flex: none; }
 }
 @media (max-width: 760px) {
   .wrap { width: calc(100% - 1.6rem); }
@@ -693,6 +696,9 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
       <a href="#map">الخريطة</a>
       <a href="#about">عن المكتب</a>
       <a href="#contact">اتصل بنا</a>
+      <a href="about.html" class="nav-extra">من نحن</a>
+      <a href="terms.html" class="nav-extra">الشروط والأحكام</a>
+      <a href="admin.html" class="nav-extra">لوحة الأدمن</a>
     </nav>
 
     <div class="header-actions">
@@ -1176,7 +1182,7 @@ const firebaseConfig = {
   messagingSenderId: "478665423413",
   appId: "1:478665423413:web:c38161d8d880ccce158f7c"
 };
-const ADMIN_EMAILS = ['kareememad2007925@gmail.com', 'kareememad12007925@gmail.com'];
+const ADMIN_EMAILS = ['kareememad2007925@gmail.com', 'kareememad12007925@gmail.com', 'zxcvbnm01110291574@gmail.com'];
 const fbApp = initializeApp(firebaseConfig);
 const db = getFirestore(fbApp);
 const auth = getAuth(fbApp);
