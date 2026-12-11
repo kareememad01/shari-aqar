@@ -4,6 +4,12 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="theme-color" content="#0d1b2a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="شاري عقار" />
 <meta http-equiv="Cache-Control" content="no-store, max-age=0" />
 <title>شاري عقار — شقق وفلل ومكاتب في الجيزة و6 أكتوبر</title>
 <meta name="description" content="شاري عقار — شقق وفلل ومكاتب للبيع والإيجار في الشيخ زايد و6 أكتوبر والمهندسين. صور، أسعار، ومواقع على الخريطة، وتواصل مباشر على واتساب." />
@@ -254,6 +260,36 @@ p { margin: 0 0 1em; }
   padding: .5rem 1.1rem; font-size: .9rem; font-weight: 600; white-space: nowrap; transition: all .2s;
 }
 .chip.active, .chip:hover { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+/* ---------------- فلاتر متقدمة ---------------- */
+.filters-bar { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filters-toggle {
+  display: inline-flex; align-items: center; gap: .45rem; border: 1.5px solid var(--line);
+  background: #fff; color: var(--ink); border-radius: 999px; padding: .55rem 1.1rem;
+  font-family: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; transition: all .2s;
+}
+.filters-toggle:hover, .filters-toggle.open { background: var(--navy); color: #fff; border-color: var(--navy); }
+.filters-toggle .ico { width: 18px; height: 18px; }
+.filters-badge {
+  background: var(--gold); color: var(--navy); border-radius: 999px; min-width: 22px; height: 22px;
+  display: inline-grid; place-items: center; font-size: .78rem; font-weight: 800; padding: 0 .35rem;
+}
+.results-count { color: var(--muted); font-size: .9rem; font-weight: 600; }
+.results-count b { color: var(--navy); }
+.reset-filters {
+  border: none; background: none; color: var(--gold); font-family: inherit; font-size: .88rem;
+  font-weight: 700; cursor: pointer; padding: .4rem .2rem; text-decoration: underline; text-underline-offset: 3px;
+}
+.adv-filters {
+  background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 1rem;
+  margin-bottom: 1.4rem; box-shadow: var(--shadow);
+}
+.adv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+@media (min-width: 760px) { .adv-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1000px) { .adv-grid { grid-template-columns: repeat(6, 1fr); } }
+.adv-filters .field input, .adv-filters .field select { padding: .62rem .7rem; font-size: .92rem; }
+.adv-actions { display: flex; justify-content: flex-end; margin-top: .9rem; }
+.empty .empty-actions { display: flex; gap: .7rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
 
 /* ---------------- Cards ---------------- */
 .grid { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
@@ -788,6 +824,8 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <label for="sortBy">ترتيب:</label>
         <select id="sortBy">
           <option value="new">الأحدث</option>
+          <option value="price-asc">السعر: من الأقل</option>
+          <option value="price-desc">السعر: من الأعلى</option>
           <option value="area-desc">المساحة: الأكبر</option>
         </select>
       </div>
@@ -801,13 +839,71 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
     <div class="chips reveal" id="catChips" aria-label="الفئات"></div>
 
+    <div class="filters-bar">
+      <button class="filters-toggle" id="advToggle" type="button" aria-expanded="false" aria-controls="advFilters">
+        <svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <span>فلاتر متقدمة</span>
+        <span class="filters-badge" id="advBadge" hidden>0</span>
+      </button>
+      <span class="results-count" id="resultsCount" aria-live="polite"></span>
+      <button class="reset-filters" id="resetFilters" type="button" hidden>مسح الفلاتر</button>
+    </div>
+
+    <div class="adv-filters" id="advFilters" hidden>
+      <div class="adv-grid">
+        <div class="field">
+          <label for="fPriceMin">السعر من (جنيه)</label>
+          <input id="fPriceMin" type="number" inputmode="numeric" min="0" placeholder="مثال: 1000000" />
+        </div>
+        <div class="field">
+          <label for="fPriceMax">السعر لحد (جنيه)</label>
+          <input id="fPriceMax" type="number" inputmode="numeric" min="0" placeholder="مثال: 5000000" />
+        </div>
+        <div class="field">
+          <label for="fAreaMin">المساحة من (م²)</label>
+          <input id="fAreaMin" type="number" inputmode="numeric" min="0" placeholder="مثال: 100" />
+        </div>
+        <div class="field">
+          <label for="fAreaMax">المساحة لحد (م²)</label>
+          <input id="fAreaMax" type="number" inputmode="numeric" min="0" placeholder="مثال: 250" />
+        </div>
+        <div class="field">
+          <label for="fRoomsMin">غرف النوم</label>
+          <select id="fRoomsMin">
+            <option value="">أي عدد</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+            <option value="5">5+</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fBathsMin">الحمامات</label>
+          <select id="fBathsMin">
+            <option value="">أي عدد</option>
+            <option value="1">1+</option>
+            <option value="2">2+</option>
+            <option value="3">3+</option>
+            <option value="4">4+</option>
+          </select>
+        </div>
+      </div>
+      <div class="adv-actions">
+        <button class="reset-filters" id="resetFiltersAdv" type="button">مسح كل الفلاتر</button>
+      </div>
+    </div>
+
     <div class="grid" id="flatsGrid" aria-live="polite"></div>
 
     <div class="empty" id="flatsEmpty" hidden>
       <svg viewBox="0 0 24 24" class="ico-lg"><path d="M3 10 12 3l9 7v11H3V10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 21v-7h6v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
       <h3>مفيش نتايج للبحث ده</h3>
-      <p>جرّب تغيّر المنطقة أو السعر، أو كلّمنا وإحنا ندوّر لك.</p>
-      <a class="btn btn-navy" data-wa-generic href="#" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+      <p>جرّب توسّع نطاق السعر أو المساحة، أو امسح الفلاتر وشوف كل الوحدات، أو كلّمنا وإحنا ندوّر لك.</p>
+      <div class="empty-actions">
+        <button class="btn btn-gold" id="emptyReset" type="button">مسح الفلاتر</button>
+        <a class="btn btn-navy" data-wa-generic href="#" target="_blank" rel="noopener">كلّمنا على واتساب</a>
+      </div>
     </div>
   </div>
 </section>
@@ -951,6 +1047,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
         <span class="brand-text"><strong class="wordmark" data-site-name>شاري عقار</strong></span>
       </div>
       <p class="footer-note">بنختار وحدات بنضمنها، ونعرضها بصور وأسعار حقيقية.</p>
+      <button class="btn btn-gold btn-sm" id="installAppBtn" type="button" hidden style="margin-top:.8rem">ثبّت التطبيق على موبايلك</button>
       <div class="footer-social">
         <a data-social="facebook" href="#" target="_blank" rel="noopener" aria-label="فيسبوك">
           <svg viewBox="0 0 24 24"><path d="M14 9h3V6h-3c-2.2 0-4 1.8-4 4v2H8v3h2v7h3v-7h3l1-3h-4v-2c0-.6.4-1 1-1Z" fill="currentColor"/></svg>
@@ -1750,30 +1847,96 @@ function waLink(flat) {
   }
 
   /* ---------------- الفلترة ---------------- */
+  // دوال نقية قابلة للاختبار: مطابقة وحدة لمعايير الفلترة + الترتيب
+  function matchesFilters(f, c) {
+    if (f.status === 'مخفي') return false;
+    if (c.purpose && f.purpose !== c.purpose) return false;
+    if (c.type && f.type !== c.type) return false;
+    if (c.district && f.district !== c.district) return false;
+    if (c.priceMin != null && !(f.price >= c.priceMin)) return false;
+    if (c.priceMax != null && !(f.price > 0 && f.price <= c.priceMax)) return false;
+    if (c.areaMin != null && !(f.area >= c.areaMin)) return false;
+    if (c.areaMax != null && !(f.area > 0 && f.area <= c.areaMax)) return false;
+    if (c.roomsMin != null && !(f.rooms >= c.roomsMin)) return false;
+    if (c.bathsMin != null && !(f.baths >= c.bathsMin)) return false;
+    if (c.q) {
+      const hay = [f.title, f.description, f.district, f.address, f.type].join(' ').toLowerCase();
+      if (!c.q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
+    }
+    return true;
+  }
+
+  function sortFlats(list, sort) {
+    const by = {
+      'price-asc': (a, b) => (a.price || Infinity) - (b.price || Infinity),
+      'price-desc': (a, b) => b.price - a.price,
+      'area-desc': (a, b) => b.area - a.area
+    }[sort] || ((a, b) => String(b.created).localeCompare(String(a.created)));
+    return list.sort(by);
+  }
+
+  function numOrNull(v) {
+    const n = Number(String(v == null ? '' : v).replace(/[^\d.]/g, ''));
+    return v === '' || v == null || !isFinite(n) || n <= 0 ? null : n;
+  }
+
+  function rangePair(minV, maxV) {
+    let lo = numOrNull(minV), hi = numOrNull(maxV);
+    if (lo != null && hi != null && lo > hi) { const t = lo; lo = hi; hi = t; }
+    return [lo, hi];
+  }
+
+  function readCriteria() {
+    const [priceMin, priceMax] = rangePair($('#fPriceMin').value, $('#fPriceMax').value);
+    const [areaMin, areaMax] = rangePair($('#fAreaMin').value, $('#fAreaMax').value);
+    return {
+      purpose: $('#fPurpose').value,
+      type: $('#fType').value,
+      district: $('#fDistrict').value,
+      q: $('#fQuery').value.trim(),
+      priceMin, priceMax, areaMin, areaMax,
+      roomsMin: numOrNull($('#fRoomsMin').value),
+      bathsMin: numOrNull($('#fBathsMin').value)
+    };
+  }
+
+  function activeFilterCount(c) {
+    return [c.purpose, c.type, c.district, c.q, c.priceMin, c.priceMax,
+      c.areaMin, c.areaMax, c.roomsMin, c.bathsMin]
+      .filter(v => v !== '' && v != null).length;
+  }
+
+  function resultsText(n) {
+    if (n === 0) return 'مفيش وحدات مطابقة';
+    if (n === 1) return 'وحدة واحدة';
+    if (n === 2) return 'وحدتان';
+    if (n <= 10) return n + ' وحدات';
+    return n + ' وحدة';
+  }
+
   function applyFilters() {
-    const purpose = $('#fPurpose').value;
-    const type = $('#fType').value;
-    const district = $('#fDistrict').value;
-    const q = $('#fQuery').value.trim();
-    const sort = $('#sortBy').value;
+    const c = readCriteria();
+    VIEW = sortFlats(ALL.filter(f => matchesFilters(f, c)), $('#sortBy').value);
 
-    VIEW = ALL.filter(f => {
-      if (f.status === 'مخفي') return false;
-      if (purpose && f.purpose !== purpose) return false;
-      if (type && f.type !== type) return false;
-      if (district && f.district !== district) return false;
-      if (q) {
-        const hay = [f.title, f.description, f.district, f.address, f.type].join(' ').toLowerCase();
-        if (!q.toLowerCase().split(/\s+/).every(w => hay.includes(w))) return false;
-      }
-      return true;
-    });
-
-    if (sort === 'area-desc') VIEW.sort((a, b) => b.area - a.area);
-    else VIEW.sort((a, b) => String(b.created).localeCompare(String(a.created)));
+    const advCount = [c.priceMin, c.priceMax, c.areaMin, c.areaMax, c.roomsMin, c.bathsMin]
+      .filter(v => v != null).length;
+    const badge = $('#advBadge');
+    badge.hidden = advCount === 0;
+    badge.textContent = advCount;
+    $('#resultsCount').innerHTML = 'النتائج: <b>' + resultsText(VIEW.length) + '</b>';
+    $('#resetFilters').hidden = activeFilterCount(c) === 0;
 
     render();
     updateMap();
+  }
+
+  function resetFilters() {
+    ['#fPurpose', '#fType', '#fDistrict', '#fRoomsMin', '#fBathsMin'].forEach(sel => { $(sel).value = ''; });
+    ['#fQuery', '#fPriceMin', '#fPriceMax', '#fAreaMin', '#fAreaMax'].forEach(sel => { $(sel).value = ''; });
+    $('#sortBy').value = 'new';
+    $$('#purposeChips .chip').forEach(ch => ch.classList.toggle('active', ch.dataset.purpose === ''));
+    $$('#catChips .chip').forEach(ch => ch.classList.toggle('active', ch.dataset.cat === ''));
+    applyFilters();
   }
 
   function fillDistricts() {
@@ -2210,9 +2373,23 @@ function waLink(flat) {
       });
     });
     let t;
-    $('#fQuery').addEventListener('input', () => {
-      clearTimeout(t);
-      t = setTimeout(applyFilters, 220);
+    const debounced = () => { clearTimeout(t); t = setTimeout(applyFilters, 220); };
+    $('#fQuery').addEventListener('input', debounced);
+    ['#fPriceMin', '#fPriceMax', '#fAreaMin', '#fAreaMax'].forEach(sel => {
+      $(sel).addEventListener('input', debounced);
+    });
+    ['#fRoomsMin', '#fBathsMin'].forEach(sel => {
+      $(sel).addEventListener('change', applyFilters);
+    });
+    $('#advToggle').addEventListener('click', () => {
+      const panel = $('#advFilters');
+      const open = panel.hidden;
+      panel.hidden = !open;
+      $('#advToggle').classList.toggle('open', open);
+      $('#advToggle').setAttribute('aria-expanded', String(open));
+    });
+    ['#resetFilters', '#resetFiltersAdv', '#emptyReset'].forEach(sel => {
+      $(sel).addEventListener('click', resetFilters);
     });
     $('#searchBtn').addEventListener('click', () => {
       applyFilters();
@@ -2291,6 +2468,33 @@ function waLink(flat) {
   document.addEventListener('DOMContentLoaded', boot);
 })();
 
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+</script>
+<script>
+(function () {
+  var btn = document.getElementById('installAppBtn');
+  if (!btn) return;
+  var deferred = null;
+  var installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  if (installed) return;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+  });
+  btn.addEventListener('click', function () {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+  });
+  window.addEventListener('appinstalled', function () { btn.hidden = true; deferred = null; });
+})();
 </script>
 </body>
 </html>

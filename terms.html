@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="theme-color" content="#0a2a4a" />
+<meta name="theme-color" content="#0d1b2a" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="شاري عقار" />
 <title>الشروط والأحكام — شاري عقار</title>
 <meta name="description" content="شروط وأحكام استخدام موقع شاري عقار: طبيعة الخدمة، البيانات المعروضة، بياناتك الشخصية، وحدود المسؤولية." />
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTYiIGZpbGw9IiMwZDFiMmEiLz4KICA8cGF0aCBkPSJNMTIgMzQgMzIgMTZsMjAgMTgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2Q5Yjk2YSIgc3Ryb2tlLXdpZHRoPSI0LjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xOSAzMXYxOWg5VjM5aDh2MTFoOVYzMSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDliOTZhIiBzdHJva2Utd2lkdGg9IjQuNCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPg==" type="image/svg+xml" />
@@ -916,6 +922,13 @@ window.CONFIG = {
   });
 })();
 
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
 </script>
 </body>
 </html>
