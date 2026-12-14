@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>Telegram notification test</title></head>
+<body>
+<h1>Telegram notification test</h1>
+<p>Temporary page to verify telegram-notify.js end to end. Delete after testing.</p>
+<input id="leadName" value="TEST - Telegram notification">
+<input id="leadPhone" value="01129847667">
+<select id="leadArea"><option selected>Test area</option></select>
+<select id="leadIntent"><option selected>Test purpose</option></select>
+<select id="leadBudget"><option selected>Test budget</option></select>
+<div id="leadDone" hidden>Done</div>
+<button id="sendTest" type="button">Send test notification</button>
+<script src="telegram-notify.js" defer></script>
+<script>
+document.getElementById('sendTest').addEventListener('click', function () {
+  document.getElementById('leadDone').hidden = false;
+  this.textContent = 'Sent - check Telegram';
+});
+</script>
+</body></html>
