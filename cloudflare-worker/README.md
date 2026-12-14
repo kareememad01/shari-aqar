@@ -1,70 +1,56 @@
-# Telegram lead notifications - setup
+# Telegram lead notifications
+
+## Status: live
+
+- Bot: `@shari_aqar_leads_bot` (Shari Aqar Leads), created via @BotFather
+  on Kareem's Telegram account and started by Kareem.
+- Worker: `shari-aqar-telegram` on Cloudflare (free tier),
+  https://shari-aqar-telegram.kareememad12007925.workers.dev
+- Secrets `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are stored as
+  encrypted Worker secrets in Cloudflare. They are never in this repo.
+- Site hook: `../telegram-notify.js`, loaded by `../index.html`. It
+  fires after the lead gate shows its success panel (i.e. after
+  Firestore accepts the lead) and POSTs the lead to the Worker.
+- Deployment: Workers Builds is connected to this repo (`main`,
+  `npx wrangler deploy`, config in `../wrangler.toml`), so pushing to
+  `main` redeploys the Worker automatically.
 
 ## Why a Worker is needed
 
 The site is static and public (GitHub Pages) and leads are saved to
-Firestore from the browser. A Telegram bot token placed in `index.html`
-or any committed file would be visible to everyone, and anyone could
-then send messages as the bot. So the token must live on a server.
-The safest free option prepared here is a Cloudflare Worker (free tier
-is far more than lead volume needs): the site calls the Worker URL,
-and the Worker - holding the token as an encrypted secret - calls
-Telegram. Firebase Cloud Functions would also work but require the
-paid Blaze plan.
+Firestore from the browser. A Telegram bot token placed in any
+committed file would be visible to everyone, and anyone could then
+send messages as the bot. The Worker holds the token as an encrypted
+secret; the public site only knows the Worker's URL. Firebase Cloud
+Functions would also work but require the paid Blaze plan.
 
-Status: code is ready but notifications are OFF until the steps below
-are done. `NOTIFY_URL` in `../telegram-notify.js` is empty, so the
-site behaves exactly as before.
+## How it works
 
-## 1. Create the bot (Kareem's Telegram account)
+1. Visitor signs in with Google and submits the lead form.
+2. Lead is saved to Firestore as before; success panel appears.
+3. `telegram-notify.js` POSTs name/phone/area/purpose/budget to the
+   Worker. Notification failure never blocks the lead.
+4. Worker checks the Origin is the site, validates name and Egyptian
+   mobile format, then calls Telegram `sendMessage` to Kareem.
 
-1. In Telegram, open `@BotFather` and send `/newbot`.
-2. Name: `Shari Aqar Leads`. Username must end in `bot`, for example
-   `shari_aqar_leads_bot` (BotFather says if it is taken; pick another).
-3. BotFather replies with a token. Treat it like a password: never
-   paste it into this repo, a chat, or a screenshot.
-4. Open the new bot and press Start (send `/start`). A bot cannot
-   message Kareem until he has started it.
-
-## 2. Get Kareem's chat id
-
-After `/start`, in a private browser window open:
-`https://api.telegram.org/bot<TOKEN>/getUpdates`
-(replace `<TOKEN>`), find `"chat":{"id":...}` - that number is
-`TELEGRAM_CHAT_ID`. Close the tab and clear that history entry,
-because the URL contains the token.
-
-## 3. Deploy the Worker (free)
-
-1. Create/sign in to a Cloudflare account, then Workers & Pages >
-   Create > Worker, name it `shari-aqar-telegram`.
-2. Replace the sample code with `worker.js` from this folder, Deploy.
-3. Worker > Settings > Variables and secrets > Add > Secret:
-   - `TELEGRAM_BOT_TOKEN` = token from BotFather
-   - `TELEGRAM_CHAT_ID` = numeric chat id from step 2
-   Save and deploy again if prompted.
-4. Recommended: add a Cloudflare rate-limiting rule for the Worker
-   (for example 10 requests/minute per IP) to blunt fake-lead spam.
-   The Worker already only accepts the site's origin and validates
-   name and Egyptian mobile format, but a public endpoint can still
-   be called directly with a forged Origin header.
-
-## 4. Switch the site on
-
-Put the Worker URL (public, not a secret), for example
-`https://shari-aqar-telegram.<account>.workers.dev`, into
-`NOTIFY_URL` in `../telegram-notify.js` and commit. GitHub Pages
-publishes automatically.
-
-## 5. Test
-
-Submit a test lead on https://kareememad01.github.io/shari-aqar/
-(Google sign-in, then the lead form). Kareem should receive a
-"New lead - Shari Aqar" Telegram message, and the lead should also
-appear in Firestore/admin as before. Notification failure never
-blocks a lead: the form still saves to Firestore.
+Note: Origin checks stop other websites, but a public endpoint can
+still be called directly with a forged Origin header. If fake-lead
+spam ever appears, add a Cloudflare rate-limiting rule for the
+Worker (for example 10 requests/minute per IP).
 
 ## If the token ever leaks
 
 Send `/revoke` to @BotFather for this bot, then update the
-`TELEGRAM_BOT_TOKEN` secret in Cloudflare. No site change needed.
+`TELEGRAM_BOT_TOKEN` secret in Cloudflare (Worker > Settings >
+Variables and secrets). No site change needed.
+
+## Rebuilding from scratch
+
+1. @BotFather: `/newbot`, name `Shari Aqar Leads`, username ending
+   in `bot`. Keep the token secret.
+2. Open the bot, press Start, then read the chat id from
+   `https://api.telegram.org/bot<TOKEN>/getUpdates` in a private
+   window (close it and clear that history entry afterwards).
+3. Cloudflare: create Worker `shari-aqar-telegram`, connect this
+   repo in Settings > Builds, add the two secrets above.
+4. Put the Worker URL in `NOTIFY_URL` in `../telegram-notify.js`.
