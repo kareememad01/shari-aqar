@@ -2,13 +2,11 @@
    SECURITY: Never put a Telegram bot token in this file. This site is
    public and static (GitHub Pages), so anything here is visible to
    everyone. The token lives only as an encrypted secret in the
-   Cloudflare Worker in cloudflare-worker/worker.js.
-   To enable: deploy that Worker (see cloudflare-worker/README.md),
-   then paste its public https URL below. Empty = notifications off,
-   the site and lead form keep working exactly as before. */
+   Cloudflare Worker (cloudflare-worker/worker.js, deployed as
+   shari-aqar-telegram). This URL is public and is not a secret. */
 (function () {
   'use strict';
-  var NOTIFY_URL = ''; // e.g. 'https://shari-aqar-telegram.<account>.workers.dev'
+  var NOTIFY_URL = 'https://shari-aqar-telegram.kareememad12007925.workers.dev';
   if (!NOTIFY_URL) return;
 
   function fieldValue(id) {
