@@ -24,24 +24,23 @@
     var done = document.getElementById('leadDone');
     if (!done) return;
     var sent = false;
-    // The lead form shows #leadDone only after Firestore accepts the lead,
-    // so notifying then means Telegram fires for saved leads only.
+    // The lead gate un-hides #leadDone only after Firestore accepts the
+    // lead, so notifying then means Telegram fires for saved leads only.
     new MutationObserver(function () {
-      var visible = !done.classList.contains('hidden');
-      if (!visible) { sent = false; return; }
+      if (done.hidden) { sent = false; return; }
       if (sent) return;
-      sent = true;
       var payload = {
         name: fieldValue('leadName'),
         phone: fieldValue('leadPhone'),
         area: fieldValue('leadArea'),
-        purpose: fieldValue('leadPurpose'),
+        purpose: fieldValue('leadIntent'),
         budget: fieldValue('leadBudget'),
-        notes: fieldValue('leadNotes'),
+        notes: '',
         page: location.href,
         submittedAt: new Date().toISOString()
       };
       if (!payload.name || !payload.phone) return;
+      sent = true;
       try {
         fetch(NOTIFY_URL, {
           method: 'POST',
@@ -50,7 +49,7 @@
           keepalive: true
         }).catch(function () { /* notification must never break the lead flow */ });
       } catch (e) { /* ignore */ }
-    }).observe(done, { attributes: true, attributeFilter: ['class'] });
+    }).observe(done, { attributes: true, attributeFilter: ['hidden'] });
   }
 
   if (document.readyState === 'loading') {
