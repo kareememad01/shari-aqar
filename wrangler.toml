@@ -1,0 +1,7 @@
+# Cloudflare Worker for Telegram lead notifications.
+# Secrets TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID are set as encrypted
+# Worker secrets in the Cloudflare dashboard - never put them here.
+name = "shari-aqar-telegram"
+main = "cloudflare-worker/worker.js"
+compatibility_date = "2026-12-14"
+workers_dev = true
